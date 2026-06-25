@@ -10,13 +10,14 @@ async function connectDB() {
   try {
     await mongoose.connect(config.mongoUri, {
       autoIndex: true,
-      serverSelectionTimeoutMS: 10000
+      serverSelectionTimeoutMS: 5000,  // Fail fast — don't block bot startup
+      connectTimeoutMS: 5000
     });
 
-    console.log('MongoDB connected');
+    console.log('MongoDB connected successfully.');
     return true;
   } catch (error) {
-    console.warn('MongoDB connection failed; continuing without database persistence:', error.message);
+    console.warn(`MongoDB connection failed (${error.message}); continuing without database persistence.`);
     return false;
   }
 }

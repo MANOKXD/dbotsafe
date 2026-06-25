@@ -58,9 +58,18 @@ client.securityState = {
 
     await client.login(config.token);
     await client.application.fetch();
-    await registerCommands(client);
+
+    // Register slash commands non-blocking — a failure here must not prevent
+    // the bot from serving events and interactions that are already cached.
+    try {
+      await registerCommands(client);
+    } catch (registrationError) {
+      console.error('Slash command registration encountered an unexpected error:', registrationError);
+      console.warn('The bot will continue running without freshly registered commands.');
+    }
+
     client.user.setActivity({ name: 'ELIJAHSEC • Live Security', type: ActivityType.Watching });
-    console.log(`ELIJAHSEC connected as ${client.user.tag}`);
+    console.log(`ELIJAHSEC connected and ready as ${client.user.tag}`);
   } catch (error) {
     console.error('Failed to start ELIJAHSEC:', error);
     process.exit(1);
